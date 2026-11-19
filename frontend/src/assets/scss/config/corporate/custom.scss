@@ -68,3 +68,149 @@ $bf-nuit: #1f1240;
   0%, 100% { transform: scaleY(0.25); }
   50%      { transform: scaleY(1); }
 }
+
+// ---------------------------------------------------------------------------
+// Studio / portail client
+// ---------------------------------------------------------------------------
+.min-w-0 { min-width: 0; }
+
+// Lecteur avec forme d'onde
+.bf-lecteur {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bf-onde {
+  position: relative;
+  flex: 1;
+  height: 72px;
+  cursor: pointer;
+  border-radius: 6px;
+  background: rgba($bf-violet, 0.04);
+
+  canvas { width: 100%; height: 100%; display: block; }
+}
+.bf-onde-info {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--vz-gray-600);
+}
+// Commentaires posés sur l'onde
+.bf-marqueur {
+  position: absolute;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: $bf-magenta;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+
+  &:hover { transform: scale(1.4); }
+  &.resolu { background: #3cd188; }
+}
+.bf-temps {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  min-width: 92px;
+  text-align: right;
+}
+
+.bf-commentaire {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--vz-border-color);
+
+  &.resolu .bf-commentaire-texte { color: var(--vz-gray-600); text-decoration: line-through; }
+}
+.bf-horodatage {
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.bf-commentaire-texte { white-space: pre-wrap; word-break: break-word; }
+
+.list-group-item.active-version {
+  background: rgba($bf-violet, 0.08);
+  border-left: 3px solid $bf-violet;
+}
+
+// Avancement du projet
+.bf-etapes {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  gap: 4px;
+
+  &::before {                         // ligne qui relie les étapes
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: var(--vz-border-color);
+  }
+}
+.bf-etape {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 0;
+  position: relative;
+  color: var(--vz-gray-600);
+  font-size: 13px;
+
+  &:not(:disabled) { cursor: pointer; }
+  &:disabled { opacity: 1; }
+
+  .bf-etape-icone {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    background: var(--vz-card-bg, #fff);
+    border: 2px solid var(--vz-border-color);
+    transition: all 0.2s;
+  }
+  &.faite .bf-etape-icone { border-color: $bf-violet; color: $bf-violet; }
+  &.actuelle { color: $bf-violet; font-weight: 600; }
+  &.actuelle .bf-etape-icone {
+    background: linear-gradient(135deg, $bf-violet, $bf-magenta);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba($bf-violet, 0.4);
+  }
+}
+@media (max-width: 575.98px) {
+  .bf-etape .bf-etape-libelle { font-size: 10px; }
+  .bf-etape .bf-etape-icone { width: 36px; height: 36px; font-size: 16px; }
+  .bf-etapes::before { top: 18px; }
+}
+
+// Portail de l'artiste (page publique)
+.bf-portail {
+  min-height: 100vh;
+  background: var(--vz-body-bg);
+}
+.bf-portail-entete {
+  background: linear-gradient(135deg, $bf-nuit 0%, $bf-violet 60%, $bf-magenta 100%);
+  padding-bottom: 60px;
+}
+.bf-portail-contenu {
+  margin-top: -50px;
+}

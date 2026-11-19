@@ -6,6 +6,7 @@ import { Projet } from '../../core/models/projet.model';
 import { ClientService } from '../../core/services/client.service';
 import { ProjetService } from '../../core/services/projet.service';
 import { AuthenticationService } from '../../core/services/auth.service';
+import { StudioService } from '../../core/services/studio.service';
 
 interface TopClient {
   client: Client;
@@ -35,6 +36,7 @@ export class AccueilComponent implements OnInit {
   budgetTotal = 0;
   budgetMoyen = 0;
 
+  retoursATraiter = 0;
   derniersProjets: Projet[] = [];
   topClients: TopClient[] = [];
 
@@ -43,7 +45,8 @@ export class AccueilComponent implements OnInit {
   constructor(
     private clientService: ClientService,
     private projetService: ProjetService,
-    private authService: AuthenticationService
+    private authService: AuthenticationService,
+    private studio: StudioService
   ) { }
 
   ngOnInit(): void {
@@ -56,9 +59,14 @@ export class AccueilComponent implements OnInit {
 
   load(): void {
     this.loading = true;
-    forkJoin({ clients: this.clientService.getAll(), projets: this.projetService.getAll() }).subscribe({
-      next: ({ clients, projets }) => {
+    forkJoin({
+      clients: this.clientService.getAll(),
+      projets: this.projetService.getAll(),
+      retours: this.studio.retoursNonTraites()
+    }).subscribe({
+      next: ({ clients, projets, retours }) => {
         this.calculer(clients, projets);
+        this.retoursATraiter = retours.nonTraites;
         this.loading = false;
         this.error = '';
       },

@@ -32,6 +32,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", "Accès refusé : action réservée à l'administrateur"));
     }
 
+    // 413 : fichier audio trop gros (limite : spring.servlet.multipart.max-file-size)
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, String>> handleTooLarge(Exception ex) {
+        return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
+                .body(Map.of("message", "Fichier trop volumineux (200 Mo maximum)"));
+    }
+
     // 400 : requête incorrecte (ex. client manquant dans un projet)
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleBadRequest(IllegalArgumentException ex) {

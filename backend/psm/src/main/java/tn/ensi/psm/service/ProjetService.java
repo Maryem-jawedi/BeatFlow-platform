@@ -15,6 +15,7 @@ public class ProjetService {
 
     private final ProjetRepository projetRepository;
     private final ClientService clientService;
+    private final StudioService studioService;
 
     public List<Projet> findAll() {
         return projetRepository.findAll();
@@ -32,6 +33,8 @@ public class ProjetService {
 
     public Projet create(Projet projet) {
         projet.setId(null);
+        projet.setStatut(tn.ensi.psm.entity.StatutProjet.PREPARATION);
+        projet.setPortailToken(null);          // le lien de partage se crée uniquement via /portail
         projet.setClient(resolveClient(projet));
         return projetRepository.save(projet);
     }
@@ -49,7 +52,9 @@ public class ProjetService {
     }
 
     public void delete(Long id) {
-        projetRepository.delete(findById(id));
+        Projet projet = findById(id);
+        studioService.supprimerFichiers(projet);   // les fichiers audio sont sur le disque, pas en base
+        projetRepository.delete(projet);
     }
 
     // Vérifie que le client référencé existe réellement

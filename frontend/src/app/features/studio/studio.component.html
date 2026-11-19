@@ -1,0 +1,160 @@
+<app-breadcrumbs title="Studio" [breadcrumbItems]="breadcrumbItems"></app-breadcrumbs>
+
+<div *ngIf="loading" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+<div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+<ng-container *ngIf="!loading && projet">
+
+  <!-- En-tête du projet -->
+  <div class="card bf-hero border-0">
+    <div class="card-body p-4 d-flex flex-wrap align-items-center gap-3">
+      <div class="flex-grow-1">
+        <a routerLink="/projets" class="text-white-50 fs-13"><i class="ri-arrow-left-line align-bottom"></i> Projets</a>
+        <h3 class="text-white mt-1 mb-1">{{ projet.libelle }}</h3>
+        <p class="text-white-50 mb-0">
+          {{ projet.client?.nom }}
+          <span *ngIf="projet.budget"> · {{ projet.budget | number }} DT</span>
+          <span *ngIf="projet.duree"> · {{ projet.duree }} jours</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Avancement -->
+  <div class="card">
+    <div class="card-body">
+      <div class="d-flex align-items-center mb-3">
+        <h5 class="card-title mb-0 flex-grow-1">Avancement</h5>
+        <span class="text-muted fs-12" *ngIf="isAdmin">Cliquez sur une étape pour mettre à jour (visible par l'artiste)</span>
+      </div>
+      <div class="bf-etapes">
+        <button type="button" *ngFor="let e of etapes; let i = index" class="bf-etape"
+                [class.faite]="i < indexEtape" [class.actuelle]="i === indexEtape"
+                [disabled]="!isAdmin" (click)="changerEtape(e.statut)">
+          <span class="bf-etape-icone"><i [class]="e.icone"></i></span>
+          <span class="bf-etape-libelle">{{ e.libelle }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Colonne gauche : portail + versions -->
+    <div class="col-xl-4">
+
+      <!-- Lien de partage avec l'artiste -->
+      <div class="card">
+        <div class="card-header d-flex align-items-center">
+          <h5 class="card-title mb-0 flex-grow-1"><i class="ri-share-line align-bottom me-1 text-primary"></i> Portail de l'artiste</h5>
+        </div>
+        <div class="card-body">
+          <ng-container *ngIf="lienPortail; else pasDeLien">
+            <p class="text-muted fs-13 mb-2">
+              Envoyez ce lien à <strong>{{ projet.client?.nom }}</strong> : sans créer de compte, l'artiste suit l'avancement,
+              écoute les versions, commente et approuve.
+            </p>
+            <div class="input-group input-group-sm mb-2">
+              <input class="form-control" [value]="lienPortail" readonly (focus)="$any($event.target).select()">
+              <button class="btn btn-primary" type="button" (click)="copierLien()" title="Copier"><i class="ri-file-copy-line"></i></button>
+              <a class="btn btn-soft-primary" [href]="lienPortail" target="_blank" rel="noopener" title="Ouvrir comme l'artiste">
+                <i class="ri-external-link-line"></i>
+              </a>
+            </div>
+            <div *ngIf="isAdmin" class="d-flex gap-2">
+              <button class="btn btn-sm btn-light" type="button" (click)="creerLien()"><i class="ri-refresh-line align-bottom"></i> Régénérer</button>
+              <button class="btn btn-sm btn-soft-danger" type="button" (click)="desactiverLien()"><i class="ri-link-unlink align-bottom"></i> Désactiver</button>
+            </div>
+          </ng-container>
+          <ng-template #pasDeLien>
+            <p class="text-muted fs-13">Aucun lien de partage pour ce projet.</p>
+            <button *ngIf="isAdmin" class="btn btn-primary w-100" type="button" (click)="creerLien()">
+              <i class="ri-links-line align-bottom me-1"></i> Créer le lien pour l'artiste
+            </button>
+            <p *ngIf="!isAdmin" class="text-muted fs-12 mb-0">Seul l'administrateur peut créer le lien.</p>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Versions -->
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0"><i class="ri-music-2-line align-bottom me-1 text-primary"></i> Versions</h5>
+        </div>
+        <div class="card-body">
+          <!-- Dépôt -->
+          <div class="bf-depot mb-3">
+            <!-- Le champ natif affiche "Choose File" en anglais : on le cache derrière un bouton en français -->
+            <input #fichierInput id="bf-fichier" type="file" class="d-none" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aif,.aiff"
+                   (change)="fichierChoisi($event)">
+            <label for="bf-fichier" class="btn btn-sm btn-soft-primary w-100 mb-2 text-truncate">
+              <i class="ri-folder-music-line align-bottom me-1"></i>
+              {{ fichier ? fichier.name : 'Choisir un fichier audio (mp3, wav, flac...)' }}
+            </label>
+            <div class="input-group input-group-sm">
+              <input class="form-control" placeholder="Titre (ex. Mix V2)" [(ngModel)]="titre" maxlength="200">
+              <button class="btn btn-primary" type="button" [disabled]="!fichier || !titre.trim() || envoi" (click)="deposer(fichierInput)">
+                <span *ngIf="envoi" class="spinner-border spinner-border-sm me-1"></span>
+                <i *ngIf="!envoi" class="ri-upload-2-line align-bottom me-1"></i>{{ envoi ? 'Envoi...' : 'Déposer' }}
+              </button>
+            </div>
+          </div>
+
+          <p *ngIf="versions.length === 0" class="text-muted fs-13 mb-0 text-center py-3">
+            Aucune version déposée.<br>Déposez une maquette ou un mix pour le faire écouter à l'artiste.
+          </p>
+
+          <div class="list-group">
+            <button type="button" *ngFor="let v of versions" class="list-group-item list-group-item-action d-flex align-items-center gap-2"
+                    [class.active-version]="selection?.id === v.id" (click)="selectionner(v)">
+              <i class="ri-disc-line fs-18 text-primary"></i>
+              <span class="flex-grow-1 text-start min-w-0">
+                <span class="d-flex align-items-center gap-2">
+                  <span class="fw-medium text-truncate">{{ v.titre }}</span>
+                  <span *ngIf="aTraiter(v)" class="badge rounded-pill bg-danger ms-auto" title="Commentaires de l'artiste à traiter">{{ aTraiter(v) }}</span>
+                </span>
+                <span class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                  <span class="text-muted fs-12 me-1">{{ v.dateAjout | date:'d MMM, HH:mm' }}</span>
+                  <span [class]="'badge ' + statutsVersion[v.statut].classe">{{ statutsVersion[v.statut].libelle }}</span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colonne droite : version sélectionnée -->
+    <div class="col-xl-8">
+      <div class="card" *ngIf="selection; else aucuneVersion">
+        <div class="card-header d-flex flex-wrap align-items-center gap-2">
+          <div class="flex-grow-1">
+            <h5 class="card-title mb-0">{{ selection.titre }}</h5>
+            <span class="text-muted fs-12">{{ selection.nomOriginal }} · ajoutée le {{ selection.dateAjout | date:'d MMMM y à HH:mm' }}</span>
+          </div>
+          <span class="badge fs-12" [class]="'badge fs-12 ' + statutsVersion[selection.statut].classe">{{ statutsVersion[selection.statut].libelle }}</span>
+          <button *ngIf="isAdmin" class="btn btn-sm btn-soft-danger" type="button" title="Supprimer la version" (click)="supprimer(selection)">
+            <i class="ri-delete-bin-line"></i>
+          </button>
+        </div>
+        <div class="card-body">
+          <div *ngIf="selection.statut !== 'EN_ATTENTE'" class="alert mb-3"
+               [class.alert-success]="selection.statut === 'APPROUVEE'" [class.alert-danger]="selection.statut === 'MODIFS_DEMANDEES'">
+            <strong>{{ selection.statut === 'APPROUVEE' ? 'Approuvée par l\'artiste' : 'L\'artiste demande des modifications' }}</strong>
+            <span class="fs-12 ms-1">le {{ selection.dateDecision | date:'d MMMM à HH:mm' }}</span>
+            <div *ngIf="selection.messageDecision" class="mt-1">« {{ selection.messageDecision }} »</div>
+          </div>
+
+          <app-version-panel [version]="selection" [source]="source" [peutResoudre]="true"
+                             [envoiEnCours]="commentaireEnCours"
+                             (commenter)="commenter($event)" (resoudre)="basculer($event)"></app-version-panel>
+        </div>
+      </div>
+      <ng-template #aucuneVersion>
+        <div class="card"><div class="card-body text-center text-muted py-5">
+          <i class="ri-headphone-line display-5 text-primary"></i>
+          <p class="mt-2 mb-0">Déposez une première version pour l'écouter et recueillir les retours de l'artiste.</p>
+        </div></div>
+      </ng-template>
+    </div>
+  </div>
+</ng-container>

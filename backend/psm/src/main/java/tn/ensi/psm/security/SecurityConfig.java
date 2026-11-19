@@ -64,6 +64,10 @@ public class SecurityConfig {
                 // La page d'erreur interne de Spring Boot ne doit jamais masquer le vrai statut par un 401
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
+                // Portail de l'artiste : pas de compte, l'accès se fait par la clé secrète du lien
+                .requestMatchers("/api/portail/**").permitAll()
+                // Créer / régénérer le lien de partage : réservé à l'administrateur
+                .requestMatchers(HttpMethod.POST, "/api/projets/*/portail").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/clients/**", "/api/projets/**")
                     .hasAnyRole("ADMIN", "COLLABORATEUR")

@@ -32,6 +32,16 @@ npm start
 Compte administrateur créé au premier démarrage : `admin@beatflow.tn` / `Admin@123`.
 Les comptes créés via « S'inscrire » sont des **collaborateurs** (lecture + ajout, pas de modification ni de suppression).
 
+## Studio et portail de l'artiste
+
+- Dans **Projets**, le bouton **Studio** ouvre l'espace d'un projet : avancement (Préparation → Enregistrement → Mixage →
+  Mastering → Livré), dépôt des versions audio (mp3, wav, flac...), commentaires horodatés.
+- L'administrateur crée un **lien secret** pour l'artiste (`/portail/...`). Sans compte, l'artiste y suit l'avancement,
+  écoute les versions, clique sur la forme d'onde pour commenter un instant précis
+  (ex. *01:24 — « On peut baisser un peu la voix ici ? »*) et **approuve** la version ou **demande des modifications**.
+- L'équipe marque chaque commentaire comme traité ; la page d'accueil affiche les retours en attente.
+- Les fichiers audio sont stockés dans le dossier `uploads/` (configurable avec `app.uploads.dir`), pas dans MySQL.
+
 Tests du backend (base H2 en mémoire, MySQL n'a pas besoin d'être démarré) :
 
 ```bash
@@ -62,7 +72,7 @@ Sur le VPS (Ubuntu/Debian) : Java 21+ et MySQL installés.
 ```bash
 # 1) Utilisateur et dossier dédiés
 sudo useradd --system --home /opt/beatflow --shell /usr/sbin/nologin beatflow
-sudo mkdir -p /opt/beatflow
+sudo mkdir -p /opt/beatflow/uploads
 
 # 2) Envoyer le jar et la configuration (depuis votre PC)
 scp backend/psm/target/psm.jar deploy/psm.env.example deploy/psm.service  utilisateur@IP_DU_VPS:/tmp/

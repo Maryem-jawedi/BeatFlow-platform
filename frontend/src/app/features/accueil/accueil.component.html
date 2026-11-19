@@ -33,6 +33,12 @@
 
 <ng-container *ngIf="!loading && !error">
 
+  <div *ngIf="retoursATraiter" class="alert alert-secondary d-flex align-items-center gap-2">
+    <i class="ri-chat-voice-line fs-20"></i>
+    <span><strong>{{ retoursATraiter }}</strong> commentaire{{ retoursATraiter > 1 ? 's' : '' }} d'artiste{{ retoursATraiter > 1 ? 's' : '' }} à traiter dans le studio des projets.</span>
+    <a routerLink="/projets" class="ms-auto btn btn-sm btn-secondary">Voir les projets</a>
+  </div>
+
   <!-- Compteurs -->
   <div class="row">
     <div class="col-sm-6 col-xl-3">

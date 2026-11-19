@@ -29,7 +29,7 @@
         <thead>
           <tr>
             <th>#</th><th>Libellé</th><th>Client</th><th>Budget (DT)</th><th>Durée (jours)</th>
-            <th>Description</th><th class="text-end">Actions</th>
+            <th>Avancement</th><th>Description</th><th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -39,19 +39,23 @@
             <td>{{ p.client?.nom }}</td>
             <td>{{ p.budget | number }}</td>
             <td>{{ p.duree }}</td>
+            <td><span class="badge bg-soft-primary text-primary">{{ etape(p.statut) }}</span></td>
             <td>{{ p.description }}</td>
-            <td class="text-end">
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-primary me-1" [routerLink]="['/projets', p.id]" title="Studio : versions, retours de l'artiste">
+                <i class="ri-music-2-line align-bottom"></i> Studio
+              </a>
               <button *ngIf="isAdmin" class="btn btn-sm btn-soft-info me-1" title="Modifier" (click)="openEdit(p)">
                 <i class="ri-pencil-line"></i>
               </button>
               <button *ngIf="isAdmin" class="btn btn-sm btn-soft-danger" title="Supprimer" (click)="remove(p)">
                 <i class="ri-delete-bin-line"></i>
               </button>
-              <span *ngIf="!isAdmin" class="text-muted fs-12">Lecture seule</span>
+
             </td>
           </tr>
           <tr *ngIf="!loading && filtered.length === 0">
-            <td colspan="7" class="text-center text-muted py-4">Aucun projet trouvé</td>
+            <td colspan="8" class="text-center text-muted py-4">Aucun projet trouvé</td>
           </tr>
         </tbody>
       </table>

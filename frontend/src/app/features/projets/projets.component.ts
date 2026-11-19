@@ -5,6 +5,7 @@ import { forkJoin } from 'rxjs';
 
 import { Client } from '../../core/models/client.model';
 import { Projet } from '../../core/models/projet.model';
+import { libelleEtape } from '../../core/models/studio.models';
 import { ClientService } from '../../core/services/client.service';
 import { ProjetService } from '../../core/services/projet.service';
 import { AuthenticationService } from '../../core/services/auth.service';
@@ -17,6 +18,8 @@ import { NotificationService } from '../../core/services/notification.service';
 export class ProjetsComponent implements OnInit {
 
   breadcrumbItems = [{ label: 'Gestion' }, { label: 'Projets', active: true }];
+
+  etape = libelleEtape;
 
   projets: Projet[] = [];
   clients: Client[] = [];

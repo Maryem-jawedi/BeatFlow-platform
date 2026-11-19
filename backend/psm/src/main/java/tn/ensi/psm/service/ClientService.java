@@ -13,6 +13,7 @@ import java.util.List;
 public class ClientService {
 
     private final ClientRepository clientRepository;
+    private final StudioService studioService;
 
     public List<Client> findAll() {
         return clientRepository.findAll();
@@ -39,6 +40,7 @@ public class ClientService {
 
     public void delete(Long id) {
         Client existing = findById(id);
+        existing.getProjets().forEach(studioService::supprimerFichiers);
         clientRepository.delete(existing);
     }
 }
