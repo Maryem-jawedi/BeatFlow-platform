@@ -1,0 +1,10 @@
+# Ne pas envoyer au build Docker ce qui est régénéré ou local
+.git
+**/node_modules
+frontend/dist
+frontend/node
+frontend/.angular
+backend/psm/target
+backend/psm/uploads
+deploy
+*.md

@@ -65,7 +65,12 @@ Tester le jar en local (MySQL démarré) puis ouvrir http://localhost:8080 :
 java -jar target/psm.jar
 ```
 
-## Déploiement sur le VPS
+## Déploiement sur Railway (recommandé)
+
+Guide pas à pas : [deploy/RAILWAY.md](deploy/RAILWAY.md). Railway construit l'image à partir du `Dockerfile`
+à la racine et fournit la base MySQL.
+
+## Déploiement sur un VPS
 
 Sur le VPS (Ubuntu/Debian) : Java 21+ et MySQL installés.
 
