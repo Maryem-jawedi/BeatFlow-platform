@@ -1,0 +1,22 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+
+import { RoleGuard } from '../core/guards/role.guard';
+import { ClientsComponent } from './clients/clients.component';
+import { ProjetsComponent } from './projets/projets.component';
+import { UsersComponent } from './users/users.component';
+import { AccesRefuseComponent } from './acces-refuse/acces-refuse.component';
+
+const routes: Routes = [
+  { path: 'clients', component: ClientsComponent },
+  { path: 'projets', component: ProjetsComponent },
+  // Réservé à l'ADMIN : un collaborateur qui tape /users dans l'URL est renvoyé vers "Accès refusé"
+  { path: 'users', component: UsersComponent, canActivate: [RoleGuard], data: { roles: ['ADMIN'] } },
+  { path: 'acces-refuse', component: AccesRefuseComponent },
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class FeaturesRoutingModule { }

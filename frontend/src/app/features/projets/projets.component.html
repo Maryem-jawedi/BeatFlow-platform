@@ -1,0 +1,119 @@
+<app-breadcrumbs title="Projets" [breadcrumbItems]="breadcrumbItems"></app-breadcrumbs>
+
+<div *ngIf="!isAdmin" class="alert alert-info">
+  Connecté en tant que <strong>collaborateur</strong> : vous pouvez consulter et ajouter des projets,
+  mais pas les modifier ni les supprimer.
+</div>
+
+<div class="card">
+  <div class="card-body">
+
+    <div class="row g-2 mb-3">
+      <div class="col-sm-6 col-md-4">
+        <div class="search-box">
+          <input type="text" class="form-control" placeholder="Rechercher un projet ou un client..." [(ngModel)]="term">
+          <i class="ri-search-line search-icon"></i>
+        </div>
+      </div>
+      <div class="col text-end">
+        <button class="btn btn-success" (click)="openCreate()">
+          <i class="ri-add-line align-bottom me-1"></i> Ajouter un projet
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead>
+          <tr>
+            <th>#</th><th>Libellé</th><th>Client</th><th>Budget (DT)</th><th>Durée (jours)</th>
+            <th>Description</th><th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of filtered">
+            <td>{{ p.id }}</td>
+            <td class="fw-medium">{{ p.libelle }}</td>
+            <td>{{ p.client?.nom }}</td>
+            <td>{{ p.budget | number }}</td>
+            <td>{{ p.duree }}</td>
+            <td>{{ p.description }}</td>
+            <td class="text-end">
+              <button *ngIf="isAdmin" class="btn btn-sm btn-soft-info me-1" title="Modifier" (click)="openEdit(p)">
+                <i class="ri-pencil-line"></i>
+              </button>
+              <button *ngIf="isAdmin" class="btn btn-sm btn-soft-danger" title="Supprimer" (click)="remove(p)">
+                <i class="ri-delete-bin-line"></i>
+              </button>
+              <span *ngIf="!isAdmin" class="text-muted fs-12">Lecture seule</span>
+            </td>
+          </tr>
+          <tr *ngIf="!loading && filtered.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">Aucun projet trouvé</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Fenêtre d'ajout / modification -->
+<ng-template #projetModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">{{ editingId === null ? 'Ajouter un projet' : 'Modifier le projet' }}</h5>
+    <button type="button" class="btn-close" aria-label="Fermer" (click)="modal.dismiss()"></button>
+  </div>
+
+  <form [formGroup]="projetForm" (ngSubmit)="save()">
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Libellé <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="libelle" placeholder="Ex. Album « Nour »"
+                 [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }">
+          <div class="invalid-feedback">Le libellé est obligatoire</div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Client <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="clientId"
+                  [ngClass]="{ 'is-invalid': submitted && f['clientId'].errors }">
+            <option [ngValue]="null" disabled>-- Choisir un client --</option>
+            <option *ngFor="let c of clients" [ngValue]="c.id">{{ c.nom }}</option>
+          </select>
+          <div class="invalid-feedback">Veuillez choisir un client</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Budget (DT)</label>
+          <input type="number" class="form-control" formControlName="budget"
+                 [ngClass]="{ 'is-invalid': submitted && f['budget'].errors }">
+          <div class="invalid-feedback">Le budget doit être supérieur à 0</div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Durée (jours)</label>
+          <input type="number" class="form-control" formControlName="duree"
+                 [ngClass]="{ 'is-invalid': submitted && f['duree'].errors }">
+          <div class="invalid-feedback">La durée doit être supérieure à 0</div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" rows="3" formControlName="description"
+                  [ngClass]="{ 'is-invalid': submitted && f['description'].errors }"></textarea>
+        <div class="invalid-feedback">1000 caractères maximum</div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-light" (click)="modal.dismiss()">Annuler</button>
+      <button type="submit" class="btn btn-success" [disabled]="saving">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</ng-template>

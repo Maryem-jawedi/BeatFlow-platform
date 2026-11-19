@@ -1,0 +1,98 @@
+<app-breadcrumbs title="Clients" [breadcrumbItems]="breadcrumbItems"></app-breadcrumbs>
+
+<div *ngIf="!isAdmin" class="alert alert-info">
+  Connecté en tant que <strong>collaborateur</strong> : vous pouvez consulter et ajouter des clients,
+  mais pas les modifier ni les supprimer.
+</div>
+
+<div class="card">
+  <div class="card-body">
+
+    <div class="row g-2 mb-3">
+      <div class="col-sm-6 col-md-4">
+        <div class="search-box">
+          <input type="text" class="form-control" placeholder="Rechercher un client..." [(ngModel)]="term">
+          <i class="ri-search-line search-icon"></i>
+        </div>
+      </div>
+      <div class="col text-end">
+        <button class="btn btn-success" (click)="openCreate()">
+          <i class="ri-add-line align-bottom me-1"></i> Ajouter un client
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead>
+          <tr>
+            <th>#</th><th>Nom</th><th>Téléphone</th><th>Email</th><th>Adresse</th><th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of filtered">
+            <td>{{ c.id }}</td>
+            <td class="fw-medium">{{ c.nom }}</td>
+            <td>{{ c.tel }}</td>
+            <td>{{ c.email }}</td>
+            <td>{{ c.adresse }}</td>
+            <td class="text-end">
+              <button *ngIf="isAdmin" class="btn btn-sm btn-soft-info me-1" title="Modifier" (click)="openEdit(c)">
+                <i class="ri-pencil-line"></i>
+              </button>
+              <button *ngIf="isAdmin" class="btn btn-sm btn-soft-danger" title="Supprimer" (click)="remove(c)">
+                <i class="ri-delete-bin-line"></i>
+              </button>
+              <span *ngIf="!isAdmin" class="text-muted fs-12">Lecture seule</span>
+            </td>
+          </tr>
+          <tr *ngIf="!loading && filtered.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">Aucun client trouvé</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Fenêtre d'ajout / modification -->
+<ng-template #clientModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">{{ editingId === null ? 'Ajouter un client' : 'Modifier le client' }}</h5>
+    <button type="button" class="btn-close" aria-label="Fermer" (click)="modal.dismiss()"></button>
+  </div>
+
+  <form [formGroup]="clientForm" (ngSubmit)="save()">
+    <div class="modal-body">
+      <div class="mb-3">
+        <label class="form-label">Nom <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="nom" placeholder="Artiste, groupe ou label"
+               [ngClass]="{ 'is-invalid': submitted && f['nom'].errors }">
+        <div class="invalid-feedback">Le nom est obligatoire</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Téléphone</label>
+        <input type="text" class="form-control" formControlName="tel">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" formControlName="email"
+               [ngClass]="{ 'is-invalid': submitted && f['email'].errors }">
+        <div class="invalid-feedback">Veuillez saisir un email valide</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Adresse</label>
+        <input type="text" class="form-control" formControlName="adresse">
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-light" (click)="modal.dismiss()">Annuler</button>
+      <button type="submit" class="btn btn-success" [disabled]="saving">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</ng-template>

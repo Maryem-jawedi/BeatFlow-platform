@@ -1,0 +1,41 @@
+<app-breadcrumbs title="Utilisateurs" [breadcrumbItems]="breadcrumbItems"></app-breadcrumbs>
+
+<div class="card">
+  <div class="card-body">
+
+    <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead>
+          <tr><th>#</th><th>Nom</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of users">
+            <td>{{ u.id }}</td>
+            <td class="fw-medium">
+              {{ u.prenom }} {{ u.nom }}
+              <span *ngIf="isSelf(u)" class="badge bg-success-subtle text-success ms-1">Vous</span>
+            </td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.tel }}</td>
+            <td>
+              <select class="form-select form-select-sm w-auto" [disabled]="isSelf(u)"
+                      (change)="changeRole(u, $any($event.target).value)">
+                <option *ngFor="let r of roleOptions" [value]="r" [selected]="r === currentRole(u)">{{ r }}</option>
+              </select>
+            </td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-soft-danger" title="Supprimer" [disabled]="isSelf(u)" (click)="remove(u)">
+                <i class="ri-delete-bin-line"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!loading && users.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">Aucun utilisateur</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
