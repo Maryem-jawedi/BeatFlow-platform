@@ -1,0 +1,173 @@
+<app-breadcrumbs title="Accueil" [breadcrumbItems]="breadcrumbItems"></app-breadcrumbs>
+
+<!-- Bandeau de bienvenue -->
+<div class="card bf-hero border-0 mb-4">
+  <div class="card-body p-4 d-flex flex-wrap align-items-center gap-3">
+    <div class="flex-grow-1">
+      <h4 class="text-white mb-1">Bonjour {{ prenom }} !</h4>
+      <p class="text-white-50 mb-0">
+        {{ aujourdhui }} · connecté en tant
+        {{ isAdmin ? 'qu’administrateur' : 'que collaborateur' }}
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a routerLink="/clients" class="btn btn-light">
+        <i class="ri-user-star-line align-bottom me-1"></i> Clients
+      </a>
+      <a routerLink="/projets" class="btn btn-light">
+        <i class="ri-album-line align-bottom me-1"></i> Projets
+      </a>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="error" class="alert alert-danger d-flex align-items-center justify-content-between">
+  <span>{{ error }}</span>
+  <button class="btn btn-sm btn-outline-danger" (click)="load()">Réessayer</button>
+</div>
+
+<div *ngIf="loading" class="text-center py-5">
+  <div class="spinner-border text-primary" role="status"></div>
+  <p class="text-muted mt-2 mb-0">Chargement des statistiques...</p>
+</div>
+
+<ng-container *ngIf="!loading && !error">
+
+  <!-- Compteurs -->
+  <div class="row">
+    <div class="col-sm-6 col-xl-3">
+      <div class="card card-animate">
+        <div class="card-body d-flex align-items-center">
+          <div class="flex-grow-1">
+            <p class="text-uppercase fw-medium text-muted mb-2">Clients</p>
+            <h3 class="mb-0 fw-semibold text-nowrap">{{ nbClients }}</h3>
+          </div>
+          <div class="avatar-md">
+            <span class="avatar-title rounded-3 bg-soft-primary text-primary fs-1">
+              <i class="ri-user-star-line"></i>
+            </span>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-top-dashed py-2">
+          <a routerLink="/clients" class="link-primary fs-13">Voir les clients <i class="ri-arrow-right-line align-middle"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card card-animate">
+        <div class="card-body d-flex align-items-center">
+          <div class="flex-grow-1">
+            <p class="text-uppercase fw-medium text-muted mb-2">Projets</p>
+            <h3 class="mb-0 fw-semibold text-nowrap">{{ nbProjets }}</h3>
+          </div>
+          <div class="avatar-md">
+            <span class="avatar-title rounded-3 bg-soft-secondary text-secondary fs-1">
+              <i class="ri-album-line"></i>
+            </span>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-top-dashed py-2">
+          <a routerLink="/projets" class="link-secondary fs-13">Voir les projets <i class="ri-arrow-right-line align-middle"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card card-animate">
+        <div class="card-body d-flex align-items-center">
+          <div class="flex-grow-1">
+            <p class="text-uppercase fw-medium text-muted mb-2">Budget total</p>
+            <h3 class="mb-0 fw-semibold text-nowrap">{{ dt(budgetTotal) }}</h3>
+          </div>
+          <div class="avatar-md">
+            <span class="avatar-title rounded-3 bg-soft-success text-success fs-1">
+              <i class="ri-money-dollar-circle-line"></i>
+            </span>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-top-dashed py-2 text-muted fs-13">
+          Somme des budgets de tous les projets
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card card-animate">
+        <div class="card-body d-flex align-items-center">
+          <div class="flex-grow-1">
+            <p class="text-uppercase fw-medium text-muted mb-2">Budget moyen</p>
+            <h3 class="mb-0 fw-semibold text-nowrap">{{ dt(budgetMoyen) }}</h3>
+          </div>
+          <div class="avatar-md">
+            <span class="avatar-title rounded-3 bg-soft-warning text-warning fs-1">
+              <i class="ri-bar-chart-2-line"></i>
+            </span>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-top-dashed py-2 text-muted fs-13">
+          Par projet
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Derniers projets -->
+    <div class="col-xl-7">
+      <div class="card">
+        <div class="card-header d-flex align-items-center">
+          <h5 class="card-title mb-0 flex-grow-1">Derniers projets</h5>
+          <a routerLink="/projets" class="btn btn-sm btn-soft-primary">Tout voir</a>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-borderless align-middle mb-0">
+              <thead class="table-light text-muted">
+                <tr><th>Projet</th><th>Client</th><th class="text-end">Budget</th><th class="text-end">Durée</th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let p of derniersProjets">
+                  <td class="fw-medium">{{ p.libelle }}</td>
+                  <td>{{ p.client?.nom }}</td>
+                  <td class="text-end">{{ dt(p.budget) }}</td>
+                  <td class="text-end">{{ p.duree ? p.duree + ' j' : '—' }}</td>
+                </tr>
+                <tr *ngIf="derniersProjets.length === 0">
+                  <td colspan="4" class="text-center text-muted py-4">
+                    Aucun projet pour l’instant. <a routerLink="/projets">Créer le premier projet</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meilleurs clients -->
+    <div class="col-xl-5">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Clients par budget</h5>
+        </div>
+        <div class="card-body">
+          <div *ngFor="let t of topClients" class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="fw-medium">{{ t.client.nom }}
+                <span class="text-muted fs-12">· {{ t.nbProjets }} projet{{ t.nbProjets > 1 ? 's' : '' }}</span>
+              </span>
+              <span>{{ dt(t.budget) }}</span>
+            </div>
+            <div class="progress progress-sm" [title]="t.part + ' % du budget total'">
+              <div class="progress-bar bg-primary" role="progressbar" [style.width.%]="t.part"></div>
+            </div>
+          </div>
+          <p *ngIf="topClients.length === 0" class="text-center text-muted py-4 mb-0">
+            Aucun projet rattaché à un client pour l’instant.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

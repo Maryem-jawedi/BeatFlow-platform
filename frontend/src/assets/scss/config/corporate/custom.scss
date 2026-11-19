@@ -5,3 +5,66 @@ Website: https://themesbrand.com/
 Contact: support@themesbrand.com
 File: Custom Css File
 */
+
+// ---------------------------------------------------------------------------
+// BeatFlow
+// ---------------------------------------------------------------------------
+$bf-violet: #6c3bd1;
+$bf-magenta: #e0457b;
+$bf-nuit: #1f1240;
+
+// Bandeau de bienvenue de la page d'accueil
+.bf-hero {
+  background: linear-gradient(120deg, $bf-violet 0%, $bf-magenta 100%);
+}
+
+// Fond des pages de connexion / inscription aux couleurs de BeatFlow
+.auth-one-bg {
+  background-image: none !important;
+  background: linear-gradient(135deg, $bf-nuit 0%, $bf-violet 60%, $bf-magenta 100%) !important;
+
+  .bg-overlay {
+    background: transparent !important;
+    opacity: 0 !important;
+  }
+}
+
+// Page 404
+.bf-404 {
+  background: linear-gradient(135deg, $bf-nuit 0%, $bf-violet 60%, $bf-magenta 100%);
+
+  .bf-404-code {
+    font-size: clamp(6rem, 20vw, 10rem);
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+    letter-spacing: 0.05em;
+    text-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  // Onde sonore animée : chaque barre "pulse" avec un léger décalage
+  .bf-404-wave {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+    height: 40px;
+
+    span {
+      width: 6px;
+      height: 100%;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.8);
+      animation: bf-wave 1.2s ease-in-out infinite;
+
+      @for $i from 1 through 7 {
+        &:nth-child(#{$i}) { animation-delay: #{$i * 0.1}s; }
+      }
+    }
+  }
+}
+
+@keyframes bf-wave {
+  0%, 100% { transform: scaleY(0.25); }
+  50%      { transform: scaleY(1); }
+}

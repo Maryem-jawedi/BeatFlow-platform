@@ -1,0 +1,87 @@
+# BeatFlow
+
+Gestion des clients et des projets d'une agence de production musicale.
+
+| Dossier | Contenu |
+|---|---|
+| `backend/psm` | API Spring Boot 4 (Java 21+, MySQL, JWT) |
+| `frontend` | Interface Angular 15 |
+| `deploy` | Fichiers pour le VPS (service systemd, configuration) |
+
+## Prérequis
+
+- **JDK 21 ou plus récent** (`java -version`). Avec JDK 11 ou 17, le backend ne compile pas.
+- **MySQL** sur `localhost:3306` (utilisateur et mot de passe dans `backend/psm/src/main/resources/application.properties`).
+  La base `psm_db` est créée automatiquement.
+- **Node.js** (pour le développement Angular uniquement). Angular 15 est prévu pour Node 18 ; une version plus récente fonctionne
+  mais affiche un avertissement.
+
+## Lancer en développement (2 terminaux)
+
+```bash
+# 1) API -> http://localhost:8080/api
+cd backend/psm
+./mvnw spring-boot:run            # Windows : .\mvnw spring-boot:run
+
+# 2) Interface -> http://localhost:4200
+cd frontend
+npm install                       # la première fois seulement
+npm start
+```
+
+Compte administrateur créé au premier démarrage : `admin@beatflow.tn` / `Admin@123`.
+Les comptes créés via « S'inscrire » sont des **collaborateurs** (lecture + ajout, pas de modification ni de suppression).
+
+Tests du backend (base H2 en mémoire, MySQL n'a pas besoin d'être démarré) :
+
+```bash
+cd backend/psm
+./mvnw test
+```
+
+## Construire psm.jar (API + interface dans un seul fichier)
+
+```bash
+cd backend/psm
+./mvnw clean package -Pprod       # Windows : .\mvnw clean package -Pprod
+```
+
+Résultat : `backend/psm/target/psm.jar`. Le profil `prod` télécharge lui-même Node 18 (dans `frontend/node`),
+construit Angular et le place dans le jar. La première fois, cela prend plusieurs minutes.
+
+Tester le jar en local (MySQL démarré) puis ouvrir http://localhost:8080 :
+
+```bash
+java -jar target/psm.jar
+```
+
+## Déploiement sur le VPS
+
+Sur le VPS (Ubuntu/Debian) : Java 21+ et MySQL installés.
+
+```bash
+# 1) Utilisateur et dossier dédiés
+sudo useradd --system --home /opt/beatflow --shell /usr/sbin/nologin beatflow
+sudo mkdir -p /opt/beatflow
+
+# 2) Envoyer le jar et la configuration (depuis votre PC)
+scp backend/psm/target/psm.jar deploy/psm.env.example deploy/psm.service  utilisateur@IP_DU_VPS:/tmp/
+
+# 3) Sur le VPS : installer
+sudo mv /tmp/psm.jar /opt/beatflow/
+sudo mv /tmp/psm.env.example /opt/beatflow/psm.env
+sudo nano /opt/beatflow/psm.env                 # mettre les vrais mots de passe
+sudo chown -R beatflow:beatflow /opt/beatflow
+sudo chmod 600 /opt/beatflow/psm.env
+sudo mv /tmp/psm.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now psm
+
+# 4) Vérifier
+sudo systemctl status psm
+sudo journalctl -u psm -f
+```
+
+L'application répond sur `http://IP_DU_VPS:8080` (penser à ouvrir le port : `sudo ufw allow 8080`).
+
+Mise à jour : reconstruire `psm.jar`, le renvoyer avec `scp`, puis `sudo systemctl restart psm`.

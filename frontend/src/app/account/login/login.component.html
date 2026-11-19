@@ -18,10 +18,10 @@
                   <div class="text-center mt-sm-5 mb-4 text-white-50">
                       <div>
                           <a href="" class="d-inline-block auth-logo">
-                              <img src="assets/images/logo-light.png" alt="" height="20">
+                              <img src="assets/images/beatflow/logo-light.svg" alt="BeatFlow" height="26">
                           </a>
                       </div>
-                      <p class="mt-3 fs-15 fw-medium">Premium Admin & Dashboard Template</p>
+                      <p class="mt-3 fs-15 fw-medium">Gestion des projets de votre agence de production musicale</p>
                   </div>
               </div>
           </div>
@@ -33,7 +33,7 @@
 
                       <div class="card-body p-4">
                           <div class="text-center mt-2">
-                              <h5 class="text-primary">Welcome Back !</h5>
+                              <h5 class="text-primary">Bon retour !</h5>
                               <p class="text-muted">Connectez-vous à BeatFlow</p>
                           </div>
                           <div class="p-2 mt-4">
@@ -43,52 +43,32 @@
                                     <label class="form-label" for="username">Email</label>
                                     <input type="email" class="form-control" id="email" formControlName="email"
                                     [ngClass]="{ 'is-invalid': submitted && f['email'].errors }"
-                                    placeholder="Enter email">
+                                    placeholder="vous@exemple.com">
                                     <div *ngIf="submitted && f['email'].errors" class="invalid-feedback">
-                                        <div *ngIf="f['email'].errors['required']">Email is required</div>
-                                        <div *ngIf="f['email'].errors['email']">Email must be a valid email address
-                                        </div>
+                                        <div *ngIf="f['email'].errors['required']">L'email est obligatoire</div>
+                                        <div *ngIf="f['email'].errors['email']">Veuillez saisir un email valide</div>
                                     </div>
                                   </div>
 
                                   <div class="mb-3">
-                                      <div class="float-end">
-                                          <a routerLink="/pass-reset/basic" class="text-muted">Forgot password?</a>
-                                      </div>
-                                      <label class="form-label" for="password-input">Password</label>
+                                      <label class="form-label" for="password-input">Mot de passe</label>
                                       <div class="position-relative auth-pass-inputgroup mb-3">
-                                          <input [type]="fieldTextType ? 'text' : 'password'" class="form-control pe-5" placeholder="Enter password" id="password-input" formControlName="password"
+                                          <input [type]="fieldTextType ? 'text' : 'password'" class="form-control pe-5" placeholder="Votre mot de passe" id="password-input" formControlName="password"
                                           [ngClass]="{ 'is-invalid': submitted && f['password'].errors }">
                                           <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted" type="button" id="password-addon"><i class="mdi align-middle" [ngClass]="{'mdi-eye-off-outline': !fieldTextType, 'mdi-eye-outline': fieldTextType
                                           }" (click)="toggleFieldTextType()"></i></button>
                                           <div *ngIf="submitted && f['password'].errors" class="invalid-feedback">
-                                            <span *ngIf="f['password'].errors['required']">Password is required</span>
+                                            <span *ngIf="f['password'].errors['required']">Le mot de passe est obligatoire</span>
                                           </div>
                                       </div>
                                   </div>
 
-                                  <div class="form-check">
-                                      <input class="form-check-input" type="checkbox" value="" id="auth-remember-check">
-                                      <label class="form-check-label" for="auth-remember-check">Remember me</label>
-                                  </div>
-
                                   <div class="mt-4">
-                                      <button class="btn btn-success w-100" type="submit" [disabled]="loading">
+                                      <button class="btn btn-primary w-100" type="submit" [disabled]="loading">
                                          {{ loading ? 'Connexion...' : 'Se connecter' }}
                                       </button>
                                   </div>
 
-                                  <div class="mt-4 text-center">
-                                      <div class="signin-other-title">
-                                          <h5 class="fs-13 mb-4 title">Sign In with</h5>
-                                      </div>
-                                      <div class="d-flex gap-2 justify-content-center">
-                                          <button type="button" class="btn btn-primary btn-icon waves-effect waves-light"><i class="ri-facebook-fill fs-16"></i></button>
-                                          <button type="button" class="btn btn-danger btn-icon waves-effect waves-light"><i class="ri-google-fill fs-16"></i></button>
-                                          <button type="button" class="btn btn-dark btn-icon waves-effect waves-light"><i class="ri-github-fill fs-16"></i></button>
-                                          <button type="button" class="btn btn-info btn-icon waves-effect waves-light"><i class="ri-twitter-fill fs-16"></i></button>
-                                      </div>
-                                  </div>
                               </form>
                           </div>
                       </div>
@@ -97,7 +77,7 @@
                   <!-- end card -->
 
                   <div class="mt-4 text-center">
-                      <p class="mb-0">Don't have an account ? <a routerLink="/auth/register" class="fw-semibold text-primary text-decoration-underline"> Signup </a> </p>
+                      <p class="mb-0">Pas encore de compte ? <a routerLink="/auth/register" class="fw-semibold text-primary text-decoration-underline">S'inscrire</a></p>
                   </div>
 
               </div>
@@ -114,7 +94,7 @@
           <div class="row">
               <div class="col-lg-12">
                   <div class="text-center">
-                      <p class="mb-0 text-muted">&copy; {{year}} Velzon. Crafted with <i class="mdi mdi-heart text-danger"></i> by Themesbrand</p>
+                      <p class="mb-0 text-muted">&copy; {{year}} BeatFlow · Agence de production musicale</p>
                   </div>
               </div>
           </div>

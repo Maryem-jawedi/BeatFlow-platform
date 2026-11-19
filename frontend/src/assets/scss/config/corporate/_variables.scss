@@ -187,8 +187,8 @@ $grays: (
 // scss-docs-start color-variables
 $blue:       #3577f1;
 $indigo:     #405189;
-$purple:     #687cfe;
-$pink:       #f672a7;
+$purple:     #6c3bd1;   // BeatFlow : violet principal
+$pink:       #e0457b;   // BeatFlow : magenta
 $red:        #f7666e;
 $orange:     #ff7f5d;
 $yellow:     #efae4e;
@@ -217,7 +217,7 @@ $colors: (
 
 // scss-docs-start theme-color-variables
 $primary:       $purple;
-$secondary:     $orange;
+$secondary:     $pink;     // BeatFlow : accent magenta
 $success:       $green;
 $info:          $cyan;
 $warning:       $yellow;

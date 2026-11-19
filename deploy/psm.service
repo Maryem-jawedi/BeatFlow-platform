@@ -1,0 +1,28 @@
+# Service systemd : lance BeatFlow au démarrage du VPS et le relance en cas de plantage.
+#
+# Installation (sur le VPS) :
+#   sudo cp psm.service /etc/systemd/system/psm.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now psm
+#
+# Commandes utiles :
+#   sudo systemctl status psm          état du service
+#   sudo journalctl -u psm -f          logs en direct
+#   sudo systemctl restart psm         redémarrer après avoir remplacé psm.jar
+
+[Unit]
+Description=BeatFlow (psm.jar)
+After=network.target mysql.service
+
+[Service]
+User=beatflow
+WorkingDirectory=/opt/beatflow
+# Mots de passe et secrets : jamais dans le jar, toujours dans ce fichier (voir psm.env.example)
+EnvironmentFile=/opt/beatflow/psm.env
+ExecStart=/usr/bin/java -jar /opt/beatflow/psm.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

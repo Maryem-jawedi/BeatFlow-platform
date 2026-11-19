@@ -71,7 +71,7 @@
               "ngx-csv/ngx-csv",
               "dropzone",
               "file-saver"
-           ]
+            ]
           },
           "configurations": {
             "production": {
@@ -91,10 +91,16 @@
               "optimization": {
                 "scripts": true,
                 "styles": {
-                    "minify": true,
-                    "inlineCritical": false
+                  "minify": true,
+                  "inlineCritical": false
                 }
-            }
+              },
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ]
             },
             "development": {
               "buildOptimizer": false,

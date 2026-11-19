@@ -16,7 +16,7 @@
         </div>
       </div>
       <div class="col text-end">
-        <button class="btn btn-success" (click)="openCreate()">
+        <button class="btn btn-primary" (click)="openCreate()">
           <i class="ri-add-line align-bottom me-1"></i> Ajouter un projet
         </button>
       </div>
@@ -111,7 +111,7 @@
 
     <div class="modal-footer">
       <button type="button" class="btn btn-light" (click)="modal.dismiss()">Annuler</button>
-      <button type="submit" class="btn btn-success" [disabled]="saving">
+      <button type="submit" class="btn btn-primary" [disabled]="saving">
         {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
       </button>
     </div>
