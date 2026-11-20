@@ -42,6 +42,26 @@ Les comptes créés via « S'inscrire » sont des **collaborateurs** (lecture + 
 - L'équipe marque chaque commentaire comme traité ; la page d'accueil affiche les retours en attente.
 - Les fichiers audio sont stockés dans le dossier `uploads/` (configurable avec `app.uploads.dir`), pas dans MySQL.
 
+## E-mails (Gmail)
+
+À chaque inscription, un e-mail est envoyé à **maryem.jawedi@ensi-uma.tn** (modifiable avec `MAIL_ADMIN_TO`),
+depuis un compte Gmail avec un **mot de passe d'application**.
+
+1. Sur le compte Gmail qui enverra les e-mails : activer la **validation en deux étapes**
+   (<https://myaccount.google.com/security>), puis créer un mot de passe d'application sur
+   <https://myaccount.google.com/apppasswords> (nom : `BeatFlow`). Google affiche 16 lettres : les copier.
+2. Dans `backend/psm`, copier `secrets.properties.example` en **`secrets.properties`** et remplir :
+   ```properties
+   MAIL_USERNAME=votre.compte@gmail.com
+   MAIL_PASSWORD=les16lettressansespaces
+   ```
+   Ce fichier est ignoré par git : il ne part jamais sur GitHub.
+3. Redémarrer le backend. Au moment d'une inscription, le log affiche
+   `E-mail de nouvelle inscription envoyé à …` (ou la raison de l'échec).
+
+Sur Railway : ajouter les variables `MAIL_USERNAME` et `MAIL_PASSWORD` au service de l'application
+(mêmes valeurs). Sans ces deux valeurs, l'application fonctionne mais n'envoie pas d'e-mail.
+
 Tests du backend (base H2 en mémoire, MySQL n'a pas besoin d'être démarré) :
 
 ```bash

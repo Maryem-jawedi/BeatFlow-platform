@@ -34,3 +34,6 @@ build/
 
 ### Fichiers audio envoyés en local ###
 uploads/
+
+### Identifiants locaux (Gmail...) : ne jamais les mettre sur GitHub ###
+secrets.properties
