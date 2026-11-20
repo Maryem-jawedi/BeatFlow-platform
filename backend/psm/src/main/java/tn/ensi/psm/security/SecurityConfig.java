@@ -3,6 +3,7 @@ package tn.ensi.psm.security;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -25,6 +26,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -109,11 +111,25 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 
-    // Autorise le frontend Angular (ng serve sur le port 4200) à appeler l'API
+    /**
+     * Origines autorisées à appeler l'API depuis un autre site (CORS).
+     * - En développement : Angular sur http://localhost:4200 (app.cors.allowed-origins, modifiable par APP_CORS_ALLOWED_ORIGINS).
+     * - Sur Railway : l'adresse publique du service (RAILWAY_PUBLIC_DOMAIN, fournie par Railway) est ajoutée automatiquement.
+     * En production, le site et l'API sont à la même adresse : grâce à server.forward-headers-strategy=framework,
+     * Spring connaît sa vraie adresse https derrière le proxy et ne traite plus ces requêtes comme du CORS.
+     */
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins:http://localhost:4200}") List<String> origines,
+            @Value("${RAILWAY_PUBLIC_DOMAIN:}") String domaineRailway) {
+        List<String> autorisees = new ArrayList<>(origines);
+        if (!domaineRailway.isBlank()) {
+            autorisees.add("https://" + domaineRailway.trim());
+        }
+        log.info("CORS : origines autorisées {}", autorisees);
+
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:4200"));
+        config.setAllowedOrigins(autorisees);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
 
