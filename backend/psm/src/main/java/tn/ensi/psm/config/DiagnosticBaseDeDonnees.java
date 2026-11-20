@@ -28,7 +28,60 @@ public final class DiagnosticBaseDeDonnees {
         if (url == null || url.isBlank()) {
             return;
         }
-        System.out.println("[BASE] " + analyser(url));
+        String reseau = analyser(url);
+        System.out.println("[BASE] " + reseau);
+        if (reseau.startsWith("OK")) {
+            // Le réseau est bon : on tente une vraie connexion MySQL avec les identifiants configurés
+            System.out.println("[BASE] " + connexion(url,
+                    System.getenv("SPRING_DATASOURCE_USERNAME"), System.getenv("SPRING_DATASOURCE_PASSWORD")));
+        }
+    }
+
+    /** Ouvre une vraie connexion JDBC (délais courts) et traduit l'erreur éventuelle en conseil clair */
+    static String connexion(String url, String utilisateur, String motDePasse) {
+        if (utilisateur == null || utilisateur.isBlank()) {
+            return "ÉCHEC : SPRING_DATASOURCE_USERNAME est vide (référence ${{MySQL.MYSQLUSER}} à vérifier).";
+        }
+        if (motDePasse == null || motDePasse.isBlank()) {
+            return "ÉCHEC : SPRING_DATASOURCE_PASSWORD est vide (référence ${{MySQL.MYSQLPASSWORD}} à vérifier).";
+        }
+        java.util.Properties p = new java.util.Properties();
+        p.setProperty("user", utilisateur);
+        p.setProperty("password", motDePasse);
+        p.setProperty("connectTimeout", "5000");
+        p.setProperty("socketTimeout", "10000");
+        long debut = System.currentTimeMillis();
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection(url, p)) {
+            var meta = c.getMetaData();
+            return "OK : connexion MySQL réussie en " + (System.currentTimeMillis() - debut) + " ms (utilisateur "
+                    + utilisateur + ", MySQL " + meta.getDatabaseProductVersion() + ", base " + c.getCatalog() + ").";
+        } catch (Exception e) {
+            String messages = chaine(e);
+            return "ÉCHEC MySQL après " + (System.currentTimeMillis() - debut) + " ms (utilisateur " + utilisateur + ") : "
+                    + messages + " → " + conseil(messages);
+        }
+    }
+
+    private static String chaine(Throwable e) {
+        StringBuilder sb = new StringBuilder();
+        for (Throwable t = e; t != null && sb.length() < 600; t = t.getCause()) {
+            if (!sb.isEmpty()) sb.append(" | cause : ");
+            sb.append(t.getClass().getSimpleName()).append(": ").append(t.getMessage());
+        }
+        return sb.toString().replaceAll("\\s+", " ");
+    }
+
+    static String conseil(String m) {
+        String t = m.toLowerCase(java.util.Locale.ROOT);
+        if (t.contains("access denied")) return "utilisateur ou mot de passe refusé : utiliser ${{MySQL.MYSQLUSER}} et ${{MySQL.MYSQLPASSWORD}}.";
+        if (t.contains("unknown database")) return "la base n'existe pas : utiliser ${{MySQL.MYSQLDATABASE}} (normalement « railway »).";
+        if (t.contains("public key retrieval")) return "ajouter allowPublicKeyRetrieval=true dans SPRING_DATASOURCE_URL.";
+        if (t.contains("no suitable driver")) return "SPRING_DATASOURCE_URL doit commencer par jdbc:mysql://.";
+        if (t.contains("ssl") || t.contains("tls")) return "problème SSL : mettre useSSL=false&allowPublicKeyRetrieval=true dans l'URL.";
+        if (t.contains("timed out") || t.contains("timeout") || t.contains("communications link failure"))
+            return "le port répond mais MySQL ne termine pas la connexion : service MySQL surchargé ou en redémarrage "
+                    + "(regarder les logs du service MySQL), ou paramètres de l'URL à revoir.";
+        return "envoyer ce message pour diagnostic.";
     }
 
     /** Renvoie le diagnostic sous forme de texte (séparé pour pouvoir être testé) */
